@@ -1,4 +1,5 @@
 
+// Keep loading UI on its own route so unknown car IDs can return a 404.
 export default function Loading() {
   return (
     <div className="container-page flex min-h-96 items-center justify-center">

@@ -94,7 +94,8 @@ export default async function CarDetailsPage({ params }: PageProps) {
             </div>
           </div>
 
-          <Link href="/contact" className="primary-button mt-7">
+          {/* Pass the car ID so Contact can prefill the enquiry. */}
+          <Link href={`/contact?car=${car.id}`} className="primary-button mt-7">
             Contact about this car
           </Link>
         </div>

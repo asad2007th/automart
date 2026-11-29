@@ -23,7 +23,8 @@ export default function SellCarForm() {
       return;
     }
 
-    if (Number(price) <= 0) {
+    // Accept positive, whole PKR amounts and reject missing or non-finite values.
+    if (!Number.isSafeInteger(Number(price)) || Number(price) < 1) {
       setError("Please enter a valid price.");
       return;
     }
@@ -37,7 +38,8 @@ export default function SellCarForm() {
       return;
     }
 
-    if (!/^[0-9+\-\s]{10,15}$/.test(phone)) {
+    // Ignore formatting and require 10 to 15 actual digits.
+    if (!/^\+?\d{10,15}$/.test(phone.replace(/[\s-]/g, ""))) {
       setError("Please enter a valid phone number.");
       return;
     }
@@ -50,7 +52,8 @@ export default function SellCarForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-5 p-6">
+    // Let React show the price and year errors in every browser.
+    <form noValidate onSubmit={handleSubmit} className="card space-y-5 p-6">
       <div>
         <label className="label" htmlFor="car-title">Car name and model</label>
         <input
