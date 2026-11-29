@@ -45,13 +45,14 @@ export default function HomePage() {
 
               <Link
                 href="/sell-car"
-                className="secondary-button border-white bg-transparent text-white hover:bg-white hover:text-slate-950"
+                className="secondary-button hero-secondary-button"
               >
                 Sell Your Car
               </Link>
             </div>
 
-            <div className="mt-10 flex gap-8">
+            {/* Wrap the three stats cleanly if text grows on a narrow screen. */}
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-4 sm:mt-10 sm:gap-x-8">
               <div>
                 <h3 className="text-2xl font-black">15+</h3>
                 <p className="text-sm text-slate-400">Sample Cars</p>

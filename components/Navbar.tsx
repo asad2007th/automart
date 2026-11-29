@@ -47,8 +47,9 @@ export default function Navbar() {
         </button>
       </nav>
 
+      {/* Keep phone links easy to tap and reduce extra gaps between rows. */}
       {menuOpen && (
-        <div className="container-page flex flex-col gap-4 border-t py-5 md:hidden">
+        <div className="mobile-menu container-page flex flex-col gap-1 border-t border-slate-200 py-3 md:hidden">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -62,7 +63,7 @@ export default function Navbar() {
           <Link
             href="/sell-car"
             onClick={() => setMenuOpen(false)}
-            className="primary-button"
+            className="primary-button mt-2"
           >
             Sell your car
           </Link>
