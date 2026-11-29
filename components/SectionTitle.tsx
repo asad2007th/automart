@@ -1,9 +1,9 @@
 
-type SectionTitleProps = {
+interface SectionTitleProps {
   eyebrow?: string;
   title: string;
   description?: string;
-};
+}
 
 export default function SectionTitle({
   eyebrow = "AUTOMART",

@@ -2,11 +2,16 @@
 "use client";
 
 import Link from "next/link";
-import { cars } from "@/data/cars";
+import type { Car } from "@/data/cars";
 import CarCard from "@/components/CarCard";
 import { useFavorites } from "@/components/FavoritesProvider";
 
-export default function FavoritesList() {
+// Pass in the catalogue so this component can show saved cars from it.
+interface FavoritesListProps {
+  cars: Car[];
+}
+
+export default function FavoritesList({ cars }: FavoritesListProps) {
   const { favorites } = useFavorites();
 
   const favoriteCars = cars.filter((car) =>

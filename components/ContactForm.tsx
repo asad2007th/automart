@@ -3,10 +3,15 @@
 
 import { useState } from "react";
 
-export default function ContactForm() {
+// A car enquiry starts with the selected model in the message field.
+interface ContactFormProps {
+  initialMessage?: string;
+}
+
+export default function ContactForm({ initialMessage = "" }: ContactFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState(false);
 
@@ -19,7 +24,7 @@ export default function ContactForm() {
       newErrors.name = "Please enter your name.";
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -39,7 +44,8 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-5 p-6">
+    // Let React show the same email error in every browser.
+    <form noValidate onSubmit={handleSubmit} className="card space-y-5 p-6">
       <div>
         <label className="label" htmlFor="contact-name">Your name</label>
         <input

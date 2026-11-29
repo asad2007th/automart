@@ -5,16 +5,21 @@ import { useMemo, useState } from "react";
 import type { Car } from "@/data/cars";
 import CarCard from "@/components/CarCard";
 
-type CarBrowserProps = {
+interface CarBrowserProps {
   cars: Car[];
-};
+}
 
 export default function CarBrowser({ cars }: CarBrowserProps) {
   const [search, setSearch] = useState("");
   const [make, setMake] = useState("All");
+  // Store each filter separately so the user can combine them.
+  const [year, setYear] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
 
   const makes = ["All", ...Array.from(new Set(cars.map((car) => car.make)))];
+  const years = Array.from(new Set(cars.map((car) => car.year))).sort((a, b) => b - a);
+  const priceLimits = [3000000, 5000000, 8000000, 12000000];
 
   const filteredCars = useMemo(() => {
     let result = cars.filter((car) => {
@@ -22,8 +27,10 @@ export default function CarBrowser({ cars }: CarBrowserProps) {
         `${car.make} ${car.model} ${car.location}`.toLowerCase();
 
       return (
-        searchText.includes(search.toLowerCase()) &&
-        (make === "All" || car.make === make)
+        searchText.includes(search.trim().toLowerCase()) &&
+        (make === "All" || car.make === make) &&
+        (year === "" || car.year === Number(year)) &&
+        (maxPrice === "" || car.price <= Number(maxPrice))
       );
     });
 
@@ -36,11 +43,11 @@ export default function CarBrowser({ cars }: CarBrowserProps) {
     }
 
     return result;
-  }, [cars, search, make, sort]);
+  }, [cars, search, make, year, maxPrice, sort]);
 
   return (
     <div>
-      <div className="mb-8 grid gap-4 rounded-2xl border bg-white p-5 shadow-sm md:grid-cols-3">
+      <div className="mb-8 grid gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <label className="label" htmlFor="car-search">Search cars</label>
           <input
@@ -62,6 +69,25 @@ export default function CarBrowser({ cars }: CarBrowserProps) {
           >
             {makes.map((item) => (
               <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Offer the years in the data and common price caps. */}
+        <div>
+          <label className="label" htmlFor="car-year-filter">Year</label>
+          <select id="car-year-filter" className="field" value={year} onChange={(event) => setYear(event.target.value)}>
+            <option value="">Any year</option>
+            {years.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="car-price-filter">Maximum price</label>
+          <select id="car-price-filter" className="field" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)}>
+            <option value="">Any price</option>
+            {priceLimits.map((limit) => (
+              <option key={limit} value={limit}>PKR {limit / 100000} lac</option>
             ))}
           </select>
         </div>
@@ -102,6 +128,8 @@ export default function CarBrowser({ cars }: CarBrowserProps) {
             onClick={() => {
               setSearch("");
               setMake("All");
+              setYear("");
+              setMaxPrice("");
               setSort("newest");
             }}
           >

@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import SectionTitle from "@/components/SectionTitle";
 import FavoritesList from "@/components/FavoritesList";
+import { cars } from "@/data/cars";
 
 export const metadata: Metadata = {
   title: "My Favourites",
@@ -17,7 +18,7 @@ export default function FavouritesPage() {
         description="All the cars you have saved in one place."
       />
 
-      <FavoritesList />
+      <FavoritesList cars={cars} />
     </div>
   );
 }

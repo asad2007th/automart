@@ -8,6 +8,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FavoritesProvider } from "@/components/FavoritesProvider";
 
+// Pass the same site name to the header and footer.
+const siteName = "AutoMart";
+
 // Website title and description
 export const metadata: Metadata = {
   title: {
@@ -28,13 +31,13 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-screen flex flex-col">
         <FavoritesProvider>
-          <Navbar />
+          <Navbar siteName={siteName} />
 
           <main className="flex-1">
             {children}
           </main>
 
-          <Footer />
+          <Footer siteName={siteName} />
         </FavoritesProvider>
       </body>
     </html>

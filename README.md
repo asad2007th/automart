@@ -18,6 +18,8 @@ The main purpose of this project is to provide a simple and user-friendly platfo
 **Course:** CS4032 – Web Programming  
 **Project:** Assignment 3
 
+**Topic:** 7 – Used car marketplace
+
 ## Technologies Used
 
 - Next.js 16
@@ -35,11 +37,11 @@ The main purpose of this project is to provide a simple and user-friendly platfo
 1. **Homepage:** Introduction to AutoMart and featured car listings.
 2. **Browse Cars:** View all available sample car listings.
 3. **Search:** Search cars by company, model, or location.
-4. **Filtering:** Filter cars by company.
+4. **Filtering:** Filter cars by make, manufacturing year, and maximum price.
 5. **Sorting:** Sort cars by newest, lowest price, or highest price.
 6. **Dynamic Car Details:** View individual car information using dynamic routes.
 7. **Favourites:** Add and remove cars from the favourites list.
-8. **Contact Form:** Submit a demo contact form with input validation.
+8. **Contact Form:** Submit a demo message or start a car enquiry from a listing.
 9. **Sell Your Car:** Submit sample car information through a form.
 10. **Responsive Design:** Website layout adapts to desktop, tablet, and mobile screens.
 11. **404 Page:** Display a custom page when a requested page or car listing does not exist.
@@ -71,12 +73,12 @@ automart/
 │   ├── contact/
 │   │   └── page.tsx
 │   ├── favourites/
+│   │   ├── loading.tsx
 │   │   └── page.tsx
 │   ├── sell-car/
 │   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
-│   ├── loading.tsx
 │   ├── not-found.tsx
 │   └── page.tsx
 │
@@ -105,10 +107,12 @@ automart/
 
 Follow these steps to run the project locally.
 
+Use Node.js 24 LTS with npm. This version was used to verify the production build on Windows.
+
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_LINK
+git clone https://github.com/asad2007th/automart.git
 ```
 
 ### 2. Open the Project Folder
@@ -168,13 +172,11 @@ The website is a frontend demonstration and does not currently use a backend, da
 
 ## Project Links
 
-- **GitHub Repository:** YOUR_GITHUB_REPOSITORY_LINK
-- **Live Website (Vercel):** YOUR_VERCEL_LINK
-- **Demo Video:** YOUR_DEMO_VIDEO_LINK
+- [GitHub repository](https://github.com/asad2007th/automart)
 
 ## AI Tools Usage
 
-AI tools were used as learning and development assistance for understanding Next.js concepts, generating code suggestions, debugging, and improving project documentation.
+The team used AI assistance to learn Next.js concepts, get code suggestions, debug issues, and improve documentation. OpenAI Codex helped with browser testing, targeted fixes, and the testing and demo notes.
 
 All group members are responsible for understanding and explaining the code they contribute.
 
