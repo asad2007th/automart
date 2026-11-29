@@ -4,7 +4,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
-export default function Navbar() {
+// The shared layout provides the site name used in the header.
+interface NavbarProps {
+  siteName: string;
+}
+
+export default function Navbar({ siteName }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
@@ -19,7 +24,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b bg-white shadow-sm">
       <nav className="container-page flex min-h-16 items-center justify-between">
         <Link href="/" className="text-2xl font-black text-red-600">
-          AutoMart<span className="text-slate-900">.</span>
+          {siteName}<span className="text-slate-900">.</span>
         </Link>
 
         <div className="hidden items-center gap-6 md:flex">

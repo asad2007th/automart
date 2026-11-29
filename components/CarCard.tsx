@@ -10,7 +10,11 @@ function formatPrice(price: number) {
   return `PKR ${(price / 100000).toFixed(1)} lac`;
 }
 
-export default function CarCard({ car }: { car: Car }) {
+interface CarCardProps {
+  car: Car;
+}
+
+export default function CarCard({ car }: CarCardProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
 
   return (
@@ -28,10 +32,12 @@ export default function CarCard({ car }: { car: Car }) {
           {car.year}
         </span>
 
+        {/* Tell assistive technology whether this car is saved. */}
         <button
           type="button"
           onClick={() => toggleFavorite(car.id)}
           aria-label="Toggle favourite"
+          aria-pressed={isFavorite(car.id)}
           className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow"
         >
           <span className={isFavorite(car.id) ? "text-red-600" : "text-slate-400"}>

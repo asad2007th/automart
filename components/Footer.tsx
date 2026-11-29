@@ -1,12 +1,17 @@
 
 import Link from "next/link";
 
-export default function Footer() {
+// The shared layout provides the site name used in the footer.
+interface FooterProps {
+  siteName: string;
+}
+
+export default function Footer({ siteName }: FooterProps) {
   return (
     <footer className="site-footer mt-16">
       <div className="container-page grid gap-8 py-10 sm:grid-cols-2 md:grid-cols-3">
         <div>
-          <h2 className="text-2xl font-black">AutoMart.</h2>
+          <h2 className="text-2xl font-black">{siteName}.</h2>
           <p className="mt-3 max-w-xs text-sm text-slate-300">
             A simple frontend marketplace demo for exploring used cars in Pakistan.
           </p>
@@ -22,7 +27,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-bold">Explore AutoMart</h3>
+          <h3 className="font-bold">Explore {siteName}</h3>
           <div className="mt-3 flex flex-col gap-2 text-sm text-slate-300">
             <Link href="/about">About us</Link>
             <Link href="/contact">Contact</Link>
@@ -31,7 +36,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-5 text-center text-sm text-slate-400">
-        © {new Date().getFullYear()} AutoMart. Educational project demo.
+        © {new Date().getFullYear()} {siteName}. Educational project demo.
       </div>
     </footer>
   );

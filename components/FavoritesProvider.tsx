@@ -17,34 +17,38 @@ type FavoritesContextType = {
 
 const FavoritesContext = createContext<FavoritesContextType | null>(null);
 
-export function FavoritesProvider({
-  children
-}: {
+interface FavoritesProviderProps {
   children: ReactNode;
-}) {
+}
+
+export function FavoritesProvider({ children }: FavoritesProviderProps) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("automart-favorites");
-
-    if (saved) {
-      try {
-        setFavorites(JSON.parse(saved) as string[]);
-      } catch {
-        setFavorites([]);
+    let restored: string[] = [];
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem("automart-favorites") ?? "[]");
+      if (Array.isArray(saved)) {
+        restored = saved.filter((id): id is string => typeof id === "string");
       }
+    } catch {
+      // Start with an empty list when storage is blocked or unreadable.
     }
 
+    // Restore browser-only data after hydration and ignore invalid saved values.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Local storage is available after mounting.
+    setFavorites(restored);
     setLoaded(true);
   }, []);
 
   useEffect(() => {
     if (loaded) {
-      localStorage.setItem(
-        "automart-favorites",
-        JSON.stringify(favorites)
-      );
+      try {
+        localStorage.setItem("automart-favorites", JSON.stringify(favorites));
+      } catch {
+        // Keep favourites usable in memory when storage is blocked.
+      }
     }
   }, [favorites, loaded]);
 
