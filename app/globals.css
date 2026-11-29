@@ -31,16 +31,19 @@ body {
   line-height: 1.6;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* Keep defaults below Tailwind utilities so link colours and button weights work. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 }
 
 button {
@@ -56,7 +59,8 @@ img {
 ------------------------------ */
 
 .container-page {
-  width: min(1180px, calc(100% - 40px));
+  /* Give every page the same fluid side gutters. */
+  width: min(1180px, calc(100% - clamp(32px, 6vw, 80px)));
   margin-inline: auto;
 }
 
@@ -116,12 +120,26 @@ img {
   background: #f1f5f9;
 }
 
+/* Keep the secondary action readable on the dark home hero. */
+.hero-secondary-button {
+  background: transparent;
+  color: white;
+}
+
+.hero-secondary-button:hover {
+  background: white;
+  color: var(--dark);
+}
+
 /* ------------------------------
    5. Forms
 ------------------------------ */
 
 .field {
   width: 100%;
+  /* Align inputs and selects in the same row. */
+  min-height: 48px;
+  line-height: 1.375;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   background: white;
@@ -194,11 +212,24 @@ textarea.field {
 .site-footer {
   background: #0f172a;
   color: white;
-  padding: 40px 0;
+  /* Use one section of padding between the footer links and its edges. */
+  margin-top: clamp(32px, 6vw, 56px);
 }
 
 .site-footer p {
   color: #cbd5e1;
+}
+
+/* Let the open menu scroll on short phone screens. */
+.mobile-menu {
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+}
+
+.mobile-menu a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 /* ------------------------------
@@ -206,10 +237,6 @@ textarea.field {
 ------------------------------ */
 
 @media (max-width: 768px) {
-  .container-page {
-    width: calc(100% - 28px);
-  }
-
   .section-heading h2 {
     font-size: 24px;
   }
@@ -220,10 +247,6 @@ textarea.field {
 }
 
 @media (max-width: 480px) {
-  .container-page {
-    width: calc(100% - 24px);
-  }
-
   .primary-button,
   .secondary-button {
     padding: 10px 15px;

@@ -8,8 +8,9 @@ interface FooterProps {
 
 export default function Footer({ siteName }: FooterProps) {
   return (
-    <footer className="site-footer mt-16">
-      <div className="container-page grid gap-8 py-10 sm:grid-cols-2 md:grid-cols-3">
+    <footer className="site-footer">
+      {/* Keep even spacing between stacked link groups on phones. */}
+      <div className="container-page grid gap-6 py-8 sm:grid-cols-2 md:grid-cols-3 md:gap-8 md:py-10">
         <div>
           <h2 className="text-2xl font-black">{siteName}.</h2>
           <p className="mt-3 max-w-xs text-sm text-slate-300">

@@ -180,6 +180,12 @@ The team used AI assistance to learn Next.js concepts, get code suggestions, deb
 
 All group members are responsible for understanding and explaining the code they contribute.
 
+OpenAI Codex also assisted with responsive CSS, deployment preparation, and the demo slides.
+
+## Deployment
+
+See the [Vercel deployment guide and live-site checklist](docs/DEPLOYMENT.md).
+
 ## Conclusion
 
 AutoMart demonstrates the use of Next.js, React, TypeScript, and Tailwind CSS to build a responsive used car marketplace frontend. It includes reusable components, dynamic routes, client-side state management, forms, and interactive features.
