@@ -1,0 +1,151 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CarStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum Transmission {
+  AUTOMATIC
+  MANUAL
+  CVT
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  HYBRID
+  ELECTRIC
+  CNG
+}
+
+enum EnquiryStatus {
+  PENDING
+  CONTACTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(USER)
+
+  favorites    Favorite[]
+  enquiries    Enquiry[]
+  reviews      Review[]
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Car {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  make         String
+  model        String
+  year         Int
+  price        Int
+  mileage      Int
+  transmission Transmission
+  fuelType     FuelType
+  description  String
+  imageUrl     String?
+  location     String?
+  status       CarStatus    @default(AVAILABLE)
+  isFeatured   Boolean      @default(false)
+
+  categoryId   String?      @db.ObjectId
+  category     Category?    @relation(fields: [categoryId], references: [id])
+
+  favorites    Favorite[]
+  enquiries    Enquiry[]
+  reviews      Review[]
+
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([make])
+  @@index([price])
+  @@index([year])
+  @@index([status])
+  @@index([categoryId])
+}
+
+model Category {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  slug        String   @unique
+  description String?
+
+  cars        Car[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Favorite {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  carId     String   @db.ObjectId
+
+  user      User     @relation(fields: [userId], references: [id])
+  car       Car      @relation(fields: [carId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, carId])
+  @@index([userId])
+  @@index([carId])
+}
+
+model Enquiry {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String        @db.ObjectId
+  carId        String        @db.ObjectId
+  message      String
+  contactPhone String?
+  status       EnquiryStatus @default(PENDING)
+
+  user         User          @relation(fields: [userId], references: [id])
+  car          Car           @relation(fields: [carId], references: [id])
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([carId])
+  @@index([status])
+}
+
+model Review {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  carId     String   @db.ObjectId
+  rating    Int
+  comment   String?
+
+  user      User     @relation(fields: [userId], references: [id])
+  car       Car      @relation(fields: [carId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([carId])
+}
