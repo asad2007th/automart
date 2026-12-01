@@ -138,7 +138,7 @@ export const cars: Car[] = [
     transmission: "Manual",
     location: "Multan",
     color: "Red",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1504215680853-026ed2a45def?w=1200&q=85",
     description: "A practical hatchback for everyday commuting."
   },
   {
