@@ -14,7 +14,7 @@ export default function Footer({ siteName }: FooterProps) {
         <div>
           <h2 className="text-2xl font-black">{siteName}.</h2>
           <p className="mt-3 max-w-xs text-sm text-slate-300">
-            A simple frontend marketplace demo for exploring used cars in Pakistan.
+            Browse used cars in Pakistan, save favourites and send enquiries.
           </p>
         </div>
 
@@ -37,7 +37,7 @@ export default function Footer({ siteName }: FooterProps) {
       </div>
 
       <div className="border-t border-white/10 py-5 text-center text-sm text-slate-400">
-        © {new Date().getFullYear()} {siteName}. Educational project demo.
+        © {new Date().getFullYear()} {siteName}. CS4032 Web Programming project.
       </div>
     </footer>
   );
