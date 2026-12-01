@@ -10,7 +10,8 @@ export type Car = {
   transmission: string;
   location: string;
   color: string;
-  image: string;
+  image: string | null;
+  illustrativeImage?: boolean;
   description: string;
 };
 

@@ -1,8 +1,8 @@
 
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import ListingPhoto from "@/components/ListingPhoto";
 import { findCar, toCarCard } from "@/lib/catalog";
 
 
@@ -43,13 +43,7 @@ export default async function CarDetailsPage({ params }: PageProps) {
 
       <div className="mt-6 grid gap-8 md:grid-cols-2">
         <div className="relative h-72 overflow-hidden rounded-2xl bg-slate-200 sm:h-96">
-          <Image
-            src={car.image}
-            alt={`${car.make} ${car.model}`}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
-          />
+          <ListingPhoto car={car} sizes="(max-width: 768px) 100vw, 50vw" />
         </div>
 
         <div>

@@ -113,6 +113,8 @@ The eight MongoDB models are `User`, `Car`, `Category`, `Favorite`, `Enquiry`, `
 
 ## Screenshots and limitations
 
+The 20 seeded demo cars use distinct stock photos labelled **Illustrative photo** on the cards and detail pages. A listing's own image takes priority. Listings without an image or a matching demo photo display **No listing photo**. Existing demo records pick up these photos without a database reset or reseed.
+
 The [screenshots folder](screenshots/) preserves the original frontend checks at mobile, tablet, and desktop widths. For current full-stack behavior, use the browser smoke script and the [demo notes](DEMO_NOTES.md). Marketplace features do not include payments, automated seller approval, or a public review UI.
 
 ## Verification and deployment

@@ -1,10 +1,10 @@
 
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import type { Car } from "@/data/cars";
 import { useFavorites } from "@/components/FavoritesProvider";
+import ListingPhoto from "@/components/ListingPhoto";
 
 function formatPrice(price: number) {
   return `PKR ${(price / 100000).toFixed(1)} lac`;
@@ -20,13 +20,7 @@ export default function CarCard({ car }: CarCardProps) {
   return (
     <article className="card flex h-full flex-col">
       <div className="relative h-52 w-full overflow-hidden bg-slate-200">
-        <Image
-          src={car.image}
-          alt={`${car.make} ${car.model}`}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition duration-300 hover:scale-105"
-        />
+        <ListingPhoto car={car} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
 
         <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold shadow">
           {car.year}
