@@ -1,191 +1,102 @@
-# AutoMart – Used Car Marketplace
+# AutoMart — Used Car Marketplace
 
-## Project Overview
+AutoMart is the CS4032 full-stack extension of the used car marketplace from Assignment 3. Visitors can browse, search, filter, and compare vehicles. Customers can save cars, send enquiries, and submit a car for review. Administrators manage listings and review incoming submissions.
 
-AutoMart is a frontend-based used car marketplace developed using Next.js. It allows users to explore used cars, search and filter listings, view car details, save favourite cars, and submit demo forms.
+FAST National University, Islamabad · BCY-5A · Group G07 · Topic 7
 
-The main purpose of this project is to provide a simple and user-friendly platform for browsing used cars in Pakistan.
-
-## Group Members
-
-| No. | Student Name | Roll Number |
+| Member | Roll number | Contribution |
 |---|---|---|
-| 1 | Asad Ali | 24i-2072 |
-| 2 | M.Usman | 24i-2119 |
-| 3 | M.Mateen | 24i-2072 |
+| Asad Ali | 24i-2072 | Original marketplace implementation and all full-stack work across database, authentication, APIs, customer and admin features, testing, and documentation |
+| M. Usman | 24i-2119 | Original frontend testing, validation checks, screenshots, and documentation |
+| M. Mateen | 24i-2126 | Original responsive design improvements, deployment, UI review, and presentation preparation |
 
-**Section:** BCY-5A
-**Course:** CS4032 – Web Programming  
-**Project:** Assignment 3
+## Run locally
 
-**Topic:** 7 – Used car marketplace
+Use Node.js 24, PowerShell, and MongoDB Community with a single-node replica set. Prisma uses MongoDB transactions for operations that require a replica set.
 
-## Technologies Used
+1. Install MongoDB Community and MongoDB Shell. In the MongoDB server configuration, enable the `rs0` replica set under `replication.replSetName` and bind the local instance to loopback. Restart the MongoDB service after changing the configuration. For a new replica set, run `rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]})` in `mongosh` once. Check that `rs.status()` shows a primary.
+2. Install packages, copy the environment template, and set a random session secret.
 
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS
-- HTML
-- CSS
-- JavaScript
-- Git and GitHub
-- Vercel (Deployment)
+   ```powershell
+   npm.cmd ci
+   Copy-Item .env.example .env
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   notepad.exe .env
+   ```
 
-## Main Features
+3. Sync indexes and seed local demo data. Run seed jobs one at a time. Prisma Migrate does not support MongoDB. The committed Prisma schema and `db push` define the collections and indexes for this project.
 
-1. **Homepage:** Introduction to AutoMart and featured car listings.
-2. **Browse Cars:** View all available sample car listings.
-3. **Search:** Search cars by company, model, or location.
-4. **Filtering:** Filter cars by make, manufacturing year, and maximum price.
-5. **Sorting:** Sort cars by newest, lowest price, or highest price.
-6. **Dynamic Car Details:** View individual car information using dynamic routes.
-7. **Favourites:** Add and remove cars from the favourites list.
-8. **Contact Form:** Submit a demo message or start a car enquiry from a listing.
-9. **Sell Your Car:** Submit sample car information through a form.
-10. **Responsive Design:** Website layout adapts to desktop, tablet, and mobile screens.
-11. **404 Page:** Display a custom page when a requested page or car listing does not exist.
+   ```powershell
+   npx.cmd prisma validate
+   npx.cmd prisma db push
+   npx.cmd prisma db seed
+   npm.cmd run dev
+   ```
 
-## Project Routes
+4. Open `http://localhost:3000`. The local demo emails are `admin@automart.com` (ADMIN) and `user@automart.com` (USER). Use the local defaults in [prisma/seed.ts](prisma/seed.ts) or set your own seed passwords before the first seed. The seed preserves existing users' roles and passwords.
 
-| Route | Description |
+| Variable | Purpose |
 |---|---|
-| `/` | Homepage |
-| `/cars` | Browse all cars |
-| `/cars/[id]` | Dynamic car details |
-| `/favourites` | Saved favourite cars |
-| `/about` | About AutoMart |
-| `/contact` | Contact form |
-| `/sell-car` | Sell your car form |
+| `DATABASE_URL` | MongoDB URI with the application database name and local replica-set option where applicable |
+| `AUTH_SECRET` | Random secret for Auth.js sessions |
+| `AUTH_URL` | Optional explicit origin. Set it when testing a local production server if Auth.js cannot infer the host. |
+| `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD` | Optional locally. Hosted seeding requires distinct values of at least 16 characters and at most 72 UTF-8 bytes. |
 
-## Project Structure
-
-```text
-automart/
-│
-├── app/
-│   ├── about/
-│   │   └── page.tsx
-│   ├── cars/
-│   │   ├── [id]/
-│   │   │   └── page.tsx
-│   │   └── page.tsx
-│   ├── contact/
-│   │   └── page.tsx
-│   ├── favourites/
-│   │   ├── loading.tsx
-│   │   └── page.tsx
-│   ├── sell-car/
-│   │   └── page.tsx
-│   ├── globals.css
-│   ├── layout.tsx
-│   ├── not-found.tsx
-│   └── page.tsx
-│
-├── components/
-│   ├── CarBrowser.tsx
-│   ├── CarCard.tsx
-│   ├── ContactForm.tsx
-│   ├── FavoritesList.tsx
-│   ├── FavoritesProvider.tsx
-│   ├── Footer.tsx
-│   ├── Navbar.tsx
-│   ├── SectionTitle.tsx
-│   └── SellCarForm.tsx
-│
-├── data/
-│   └── cars.ts
-│
-├── public/
-├── next.config.ts
-├── postcss.config.mjs
-├── package.json
-└── README.md
+```powershell
+npm.cmd run lint
+npm.cmd run build
+npx.cmd tsc --noEmit
+npm.cmd run start
 ```
 
-## Installation and Setup
+`build` generates Prisma Client before Next.js compiles the app using Webpack. Database-backed pages render on request.
 
-Follow these steps to run the project locally.
+## Pages and permissions
 
-Use Node.js 24 LTS with npm. This version was used to verify the production build on Windows.
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/asad2007th/automart.git
-```
-
-### 2. Open the Project Folder
-
-```bash
-cd automart
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the Development Server
-
-```bash
-npm run dev
-```
-
-### 5. Open in Browser
-
-Visit:
-
-```text
-http://localhost:3000
-```
-
-### 6. Build the Project
-
-To check the production build:
-
-```bash
-npm run build
-```
-
-## Data and Functionality
-
-This project uses sample car data stored locally in TypeScript files.
-
-The website is a frontend demonstration and does not currently use a backend, database, or real authentication system.
-
-- Favourite cars are managed using React Context and browser local storage.
-- Search, filtering, and sorting are handled on the frontend.
-- Contact and car submission forms use client-side validation and display confirmation messages.
-- Car details are displayed using dynamic Next.js routes.
-
-## Group Contributions
-
-| Member | Contribution |
+| Access | Pages |
 |---|---|
-| Asad Ali | Core Next.js project, homepage, car listings, dynamic routes, reusable components, and favourites functionality |
-| M.Usman  | Testing, bug checking, form validation testing, screenshots, and documentation |
-| M.Mateen | Responsive design improvements, deployment, UI review, and presentation preparation |
+| Public | `/`, `/cars`, `/cars/[id]`, `/about`, `/contact`, `/login`, `/register` |
+| Signed in | `/dashboard`, `/favourites`, `/sell-car`, contact and car enquiry form submissions |
+| ADMIN | `/admin`, `/admin/cars/new`, `/admin/cars/[id]` |
 
-*Update this table to accurately reflect the work each member actually completes.*
+## API reference
 
-## Project Links
+Successful resource requests return JSON. Reads and updates return `{ success: true, data }` unless otherwise noted. API errors return `{ error }`. Common status codes are 400 for invalid data, 401 for missing sessions, 403 for insufficient permissions, 404 for missing or inaccessible resources, and 500 for server errors.
 
+| Method | Path | Access | Request | Success |
+|---|---|---|---|---|
+| GET | `/api/cars` | Public | Optional `q`, `make`, `model`, `minPrice`, `maxPrice`, `minYear`, `maxYear`, `transmission`, `fuelType`, `status`, `categoryId`, `page`, `limit`, `sortBy`, `sortOrder` | 200, cars and pagination |
+| GET | `/api/cars/[id]` | Public | Car ObjectId | 200, car and category |
+| POST | `/api/cars` | ADMIN | Car JSON | 201, new car |
+| PATCH | `/api/cars/[id]` | ADMIN | Changed fields from car JSON | 200, updated car |
+| DELETE | `/api/cars/[id]` | ADMIN | Car ObjectId | 200, success flag. Related records may cause 409. |
+| GET | `/api/categories` | Public | None | 200, categories |
+| GET | `/api/favourites` | Signed in | None | 200, current user's saved car IDs |
+| PUT | `/api/favourites/[id]` | Signed in | Car ObjectId | 200, success flag |
+| DELETE | `/api/favourites/[id]` | Signed in | Car ObjectId | 200, success flag |
+| GET | `/api/enquiries` | Signed in | None | 200, own enquiries for USER and all enquiries for ADMIN |
+| POST | `/api/enquiries` | Signed in | `carId`, `message`, optional `contactPhone` | 201, new enquiry |
+| GET | `/api/enquiries/[id]` | Owner or ADMIN | Enquiry ObjectId | 200, enquiry |
+| PATCH | `/api/enquiries/[id]` | ADMIN | `status` of PENDING, CONTACTED, COMPLETED, or CANCELLED | 200, updated enquiry |
+| GET, POST | `/api/auth/[...nextauth]` | Auth.js | Credentials and CSRF fields on sign-in; session cookie for session lookup | Auth.js session JSON or auth redirect |
+
+Car JSON requires `title`, `make`, `model`, `year`, `price`, `mileage`, `transmission`, `fuelType`, and `description`. Optional fields are `location`, `status`, `categoryId`, `imageUrl` (Unsplash HTTPS), and `isFeatured`. Allowed sort fields are `createdAt`, `price`, `year`, `mileage`, and `title`.
+
+## Architecture and database
+
+- Server Components query the shared Prisma client in `lib/prisma.ts`. Client Components handle interactive filters, pagination, favourite buttons, and form feedback.
+- Auth.js Credentials verifies bcrypt hashes and issues a session. `proxy.ts` handles navigation redirects. Protected handlers and actions also check the current database user and enforce role or ownership.
+- Server Actions handle account registration, car enquiries, favourites, listing administration, and contact and seller submissions.
+- The [database ERD](docs/erd.png) shows the model relationships. `Favorite` joins users and cars with a unique `(userId, carId)` pair. Reviews are modeled for future use.
+
+## Verification and deployment
+
+- [Automated test plan and results](TESTING.md)
+- [Atlas and Vercel instructions](docs/DEPLOYMENT.md)
 - [GitHub repository](https://github.com/asad2007th/automart)
+- [Original frontend deployment](https://automart-one.vercel.app/)
+- [Original frontend demo video](https://youtu.be/u9UcyoJ9iUc)
 
-## AI Tools Usage
+The full-stack preview and full-stack demo video are pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
 
-The team used AI assistance to learn Next.js concepts, get code suggestions, debug issues, and improve documentation. OpenAI Codex helped with browser testing, targeted fixes, and the testing and demo notes.
-
-All group members are responsible for understanding and explaining the code they contribute.
-
-OpenAI Codex also assisted with responsive CSS, deployment preparation, and the demo slides.
-
-## Deployment
-
-See the [Vercel deployment guide and live-site checklist](docs/DEPLOYMENT.md).
-
-## Conclusion
-
-AutoMart demonstrates the use of Next.js, React, TypeScript, and Tailwind CSS to build a responsive used car marketplace frontend. It includes reusable components, dynamic routes, client-side state management, forms, and interactive features.
+OpenAI Codex assisted with implementation, debugging, tests, and documentation. The contribution table records the original frontend work and Asad's full-stack work.
