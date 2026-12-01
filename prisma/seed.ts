@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import {
   PrismaClient,
   Role,
@@ -12,12 +12,23 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Starting AutoMart database seeding...");
 
-  const adminPassword = await bcrypt.hash("Admin@12345", 12);
-  const userPassword = await bcrypt.hash("User@12345", 12);
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error("DATABASE_URL is required to seed the database.");
+  const local = /^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:[/?]|$)/i.test(databaseUrl);
+  const adminSecret = process.env.SEED_ADMIN_PASSWORD ?? (local ? "Admin@12345" : "");
+  const userSecret = process.env.SEED_USER_PASSWORD ?? (local ? "User@12345" : "");
+  if (!local && (
+    [adminSecret, userSecret].some((secret) => secret.length < 16 || Buffer.byteLength(secret) > 72) ||
+    adminSecret === userSecret
+  )) {
+    throw new Error("Hosted seeding requires distinct SEED_ADMIN_PASSWORD and SEED_USER_PASSWORD values of at least 16 characters and at most 72 bytes.");
+  }
+  const adminPassword = await bcrypt.hash(adminSecret, 12);
+  const userPassword = await bcrypt.hash(userSecret, 12);
 
   await prisma.user.upsert({
     where: { email: "admin@automart.com" },
-    update: { name: "AutoMart Admin", role: Role.ADMIN },
+    update: {},
     create: {
       name: "AutoMart Admin",
       email: "admin@automart.com",
@@ -30,7 +41,7 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: "user@automart.com" },
-    update: { name: "Demo User", role: Role.USER },
+    update: {},
     create: {
       name: "Demo User",
       email: "user@automart.com",
@@ -88,38 +99,37 @@ async function main() {
     ["Nissan Leaf 2021", "Nissan", "Leaf", 2021, 5500000, 30000, "AUTOMATIC", "ELECTRIC", "electric", "Islamabad"],
   ];
 
-  const existingCars = await prisma.car.count();
+  let inserted = 0;
+  for (const car of cars) {
+    const [
+      title, make, model, year, price, mileage,
+      transmission, fuelType, category, location,
+    ] = car;
+    const existing = await prisma.car.findFirst({
+      where: { title: String(title), make: String(make), model: String(model), year: Number(year) },
+      select: { id: true },
+    });
+    if (existing) continue;
 
-  if (existingCars === 0) {
-    for (const car of cars) {
-      const [
-        title, make, model, year, price, mileage,
-        transmission, fuelType, category, location
-      ] = car;
-
-      await prisma.car.create({
-        data: {
-          title: String(title),
-          make: String(make),
-          model: String(model),
-          year: Number(year),
-          price: Number(price),
-          mileage: Number(mileage),
-          transmission: Transmission[transmission as keyof typeof Transmission],
-          fuelType: FuelType[fuelType as keyof typeof FuelType],
-          description: `${String(title)} - well-maintained vehicle.`,
-          location: String(location),
-          categoryId: categoryIds[String(category)],
-          isFeatured: Number(year) >= 2022,
-        },
-      });
-    }
-
-    console.log("20 sample cars inserted.");
-  } else {
-    console.log(`Car seeding skipped: ${existingCars} cars already exist.`);
+    await prisma.car.create({
+      data: {
+        title: String(title),
+        make: String(make),
+        model: String(model),
+        year: Number(year),
+        price: Number(price),
+        mileage: Number(mileage),
+        transmission: Transmission[transmission as keyof typeof Transmission],
+        fuelType: FuelType[fuelType as keyof typeof FuelType],
+        description: `${String(title)} - well-maintained vehicle.`,
+        location: String(location),
+        categoryId: categoryIds[String(category)],
+        isFeatured: Number(year) >= 2022,
+      },
+    });
+    inserted++;
   }
-
+  console.log(`${inserted} sample cars inserted.`);
   console.log("AutoMart database seeding completed!");
 }
 

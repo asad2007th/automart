@@ -50,6 +50,8 @@ model User {
   favorites    Favorite[]
   enquiries    Enquiry[]
   reviews      Review[]
+  contactMessages ContactMessage[]
+  sellerRequests  SellerRequest[]
 
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -148,4 +150,27 @@ model Review {
 
   @@index([userId])
   @@index([carId])
+}
+
+model ContactMessage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model SellerRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  price     Int
+  year      Int
+  phone     String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
