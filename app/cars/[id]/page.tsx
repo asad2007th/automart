@@ -3,23 +3,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { cars } from "@/data/cars";
+import { findCar, toCarCard } from "@/lib/catalog";
+
 
 type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
-  return cars.map((car) => ({
-    id: car.id,
-  }));
-}
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const car = cars.find((item) => item.id === id);
+  const car = await findCar(id);
 
   if (!car) {
     return { title: "Car Not Found" };
@@ -33,11 +29,9 @@ export async function generateMetadata({
 
 export default async function CarDetailsPage({ params }: PageProps) {
   const { id } = await params;
-  const car = cars.find((item) => item.id === id);
-
-  if (!car) {
-    notFound();
-  }
+  const record = await findCar(id);
+  if (!record) notFound();
+  const car = toCarCard(record);
 
   const priceInLacs = (car.price / 100000).toFixed(2);
 
@@ -89,8 +83,8 @@ export default async function CarDetailsPage({ params }: PageProps) {
               <p className="font-bold">{car.transmission}</p>
             </div>
             <div className="rounded-xl bg-white p-4 shadow-sm">
-              <p className="text-sm text-slate-500">Colour</p>
-              <p className="font-bold">{car.color}</p>
+              <p className="text-sm text-slate-500">Category</p>
+              <p className="font-bold">{record.category?.name ?? "Uncategorised"}</p>
             </div>
           </div>
 

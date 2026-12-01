@@ -2,7 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { cars } from "@/data/cars";
+import { prisma } from "@/lib/prisma";
+import { toCarCard } from "@/lib/catalog";
+import { connection } from "next/server";
 import CarCard from "@/components/CarCard";
 import SectionTitle from "@/components/SectionTitle";
 
@@ -13,7 +15,16 @@ export const metadata: Metadata = {
   description: "Find your next used car with AutoMart Pakistan.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  await connection();
+  const [featured, total] = await Promise.all([
+    prisma.car.findMany({
+      where: { isFeatured: true, status: "AVAILABLE" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 3,
+    }),
+    prisma.car.count(),
+  ]);
   return (
     <>
       {/* HERO SECTION */}
@@ -54,8 +65,8 @@ export default function HomePage() {
             {/* Wrap the three stats cleanly if text grows on a narrow screen. */}
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-4 sm:mt-10 sm:gap-x-8">
               <div>
-                <h3 className="text-2xl font-black">15+</h3>
-                <p className="text-sm text-slate-400">Sample Cars</p>
+                <h3 className="text-2xl font-black">{total}</h3>
+                <p className="text-sm text-slate-400">Car Listings</p>
               </div>
 
               <div>
@@ -65,7 +76,7 @@ export default function HomePage() {
 
               <div>
                 <h3 className="text-2xl font-black">Free</h3>
-                <p className="text-sm text-slate-400">Demo Listings</p>
+                <p className="text-sm text-slate-400">Listing Requests</p>
               </div>
             </div>
           </div>
@@ -95,7 +106,7 @@ export default function HomePage() {
         />
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.slice(0, 3).map((car) => (
+          {featured.map(toCarCard).map((car) => (
             <CarCard key={car.id} car={car} />
           ))}
         </div>
@@ -126,8 +137,7 @@ export default function HomePage() {
             </h2>
 
             <p className="mt-3 max-w-xl text-red-100">
-              Create a sample car listing and showcase your vehicle
-              to potential buyers.
+              Request a listing for your vehicle. The AutoMart team will review your details.
             </p>
           </div>
 

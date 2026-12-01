@@ -1,73 +1,71 @@
-
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode
-} from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { changeFavourite } from "@/app/favourite-actions";
 
 type FavoritesContextType = {
   favorites: string[];
-  toggleFavorite: (id: string) => void;
+  toggleFavorite: (id: string) => Promise<void>;
   isFavorite: (id: string) => boolean;
+  ready: boolean;
 };
 
 const FavoritesContext = createContext<FavoritesContextType | null>(null);
 
-interface FavoritesProviderProps {
-  children: ReactNode;
-}
-
-export function FavoritesProvider({ children }: FavoritesProviderProps) {
+export function FavoritesProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedFor, setLoadedFor] = useState("");
+  const [error, setError] = useState("");
+  const waiting = useRef(new Set<string>());
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    let restored: string[] = [];
+    const controller = new AbortController();
+    fetch("/api/favourites", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (response.status === 401) return [];
+        if (!response.ok) throw new Error();
+        const result: { data: { carId: string }[] } = await response.json();
+        return result.data.map(({ carId }) => carId);
+      })
+      .then((ids) => {
+        if (!controller.signal.aborted) {
+          setFavorites(ids);
+          setError("");
+          setLoadedFor(pathname);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError("Unable to load your favourites. Refresh to try again.");
+      });
+    return () => controller.abort();
+  }, [pathname]);
+
+  async function toggleFavorite(id: string) {
+    if (loadedFor !== pathname || waiting.current.has(id)) return;
+    waiting.current.add(id);
+    setError("");
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem("automart-favorites") ?? "[]");
-      if (Array.isArray(saved)) {
-        restored = saved.filter((id): id is string => typeof id === "string");
+      const result = await changeFavourite(id, !favorites.includes(id));
+      if (result.signIn) {
+        router.push(`/login?callbackUrl=${encodeURIComponent(pathname === "/" ? "/cars" : pathname)}`);
+      } else if (result.error) {
+        setError(result.error);
+      } else {
+        setFavorites((current) => result.saved ? [...new Set([...current, id])] : current.filter((item) => item !== id));
       }
     } catch {
-      // Start with an empty list when storage is blocked or unreadable.
+      setError("Unable to update your favourites.");
+    } finally {
+      waiting.current.delete(id);
     }
-
-    // Restore browser-only data after hydration and ignore invalid saved values.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Local storage is available after mounting.
-    setFavorites(restored);
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) {
-      try {
-        localStorage.setItem("automart-favorites", JSON.stringify(favorites));
-      } catch {
-        // Keep favourites usable in memory when storage is blocked.
-      }
-    }
-  }, [favorites, loaded]);
-
-  function toggleFavorite(id: string) {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    );
-  }
-
-  function isFavorite(id: string) {
-    return favorites.includes(id);
   }
 
   return (
-    <FavoritesContext.Provider
-      value={{ favorites, toggleFavorite, isFavorite }}
-    >
+    <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite: (id) => favorites.includes(id), ready: loadedFor === pathname }}>
+      {error && <p role="alert" className="fixed bottom-4 right-4 z-50 rounded-lg bg-red-700 p-3 text-white">{error}</p>}
       {children}
     </FavoritesContext.Provider>
   );
@@ -75,10 +73,6 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
 
 export function useFavorites() {
   const context = useContext(FavoritesContext);
-
-  if (!context) {
-    throw new Error("useFavorites must be used inside FavoritesProvider");
-  }
-
+  if (!context) throw new Error("useFavorites requires FavoritesProvider");
   return context;
 }

@@ -12,7 +12,9 @@ interface FavoritesListProps {
 }
 
 export default function FavoritesList({ cars }: FavoritesListProps) {
-  const { favorites } = useFavorites();
+  const { favorites, ready } = useFavorites();
+
+  if (!ready) return <p role="status">Loading favourites…</p>;
 
   const favoriteCars = cars.filter((car) =>
     favorites.includes(car.id)

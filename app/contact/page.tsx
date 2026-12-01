@@ -2,7 +2,10 @@
 import type { Metadata } from "next";
 import SectionTitle from "@/components/SectionTitle";
 import ContactForm from "@/components/ContactForm";
-import { cars } from "@/data/cars";
+import Link from "next/link";
+import { currentUser } from "@/lib/session";
+import EnquiryForm from "@/components/EnquiryForm";
+import { findCar } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -16,7 +19,8 @@ interface ContactPageProps {
 export default async function ContactPage({ searchParams }: ContactPageProps) {
   // Look up the car ID so the enquiry starts with the right model.
   const { car: carId } = await searchParams;
-  const car = cars.find((item) => item.id === carId);
+  const car = typeof carId === "string" ? await findCar(carId) : null;
+  const user = await currentUser();
   const enquiry = car ? `I'm interested in the ${car.year} ${car.make} ${car.model}. ` : "";
 
   return (
@@ -28,7 +32,11 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
       />
 
       <div className="mx-auto max-w-2xl">
-        <ContactForm key={car?.id ?? "contact"} initialMessage={enquiry} />
+        {car ? user ? <EnquiryForm carId={car.id} initialMessage={enquiry} /> : (
+          <Link className="primary-button" href={`/login?callbackUrl=${encodeURIComponent(`/contact?car=${car.id}`)}`}>Sign in to enquire</Link>
+        ) : typeof carId === "string" ? (
+          <p>This listing could not be found. <Link className="text-red-700 underline" href="/cars">Browse cars</Link>.</p>
+        ) : user ? <ContactForm /> : <Link className="primary-button" href="/login?callbackUrl=%2Fcontact">Sign in to send a message</Link>}
       </div>
     </section>
   );

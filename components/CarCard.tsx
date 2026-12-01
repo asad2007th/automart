@@ -15,7 +15,7 @@ interface CarCardProps {
 }
 
 export default function CarCard({ car }: CarCardProps) {
-  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite, ready } = useFavorites();
 
   return (
     <article className="card flex h-full flex-col">
@@ -35,7 +35,8 @@ export default function CarCard({ car }: CarCardProps) {
         {/* Tell assistive technology whether this car is saved. */}
         <button
           type="button"
-          onClick={() => toggleFavorite(car.id)}
+          disabled={!ready}
+          onClick={() => void toggleFavorite(car.id)}
           aria-label="Toggle favourite"
           aria-pressed={isFavorite(car.id)}
           className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow"

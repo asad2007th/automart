@@ -16,6 +16,7 @@ export default function Navbar({ siteName }: NavbarProps) {
     { name: "Home", href: "/" },
     { name: "Cars", href: "/cars" },
     { name: "Favourites", href: "/favourites" },
+    { name: "Account", href: "/dashboard" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
