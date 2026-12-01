@@ -10,6 +10,26 @@ FAST National University, Islamabad · BCY-5A · Group G07 · Topic 7
 | M. Usman | 24i-2119 | Original frontend testing, validation checks, screenshots, and documentation |
 | M. Mateen | 24i-2126 | Original responsive design improvements, deployment, UI review, and presentation preparation |
 
+## Objectives and stack
+
+AutoMart aims to make used-car discovery easier, preserve customer requests across sessions, and enforce role and ownership rules for marketplace operations. It uses Next.js 16.4.6, React 19.3.0, TypeScript, Tailwind CSS 4, MongoDB, Prisma 6.19.0, Auth.js, bcryptjs, Node.js 24, and Vercel.
+
+| Assigned area | Scope | Responsibility evidence |
+|---|---|---|
+| Partner 1 | Database and backend | Prisma schema and seed, shared client, car and category APIs |
+| Partner 2 | Authentication and security | Credentials sign-in, bcrypt, session and role checks, Proxy |
+| Partner 3 | Storefront, customer and admin features, and documentation | UI, dashboards, Server Actions, smoke scripts and guides |
+
+The work division describes assigned responsibility. The contribution table above records actual participation.
+
+| Location | Purpose |
+|---|---|
+| `app/`, `app/api/` | Pages, route handlers and Server Actions |
+| `components/` | Forms, car cards, browsing controls and navigation |
+| `lib/`, `auth.ts`, `proxy.ts` | Prisma access, input validation, sessions and route protection |
+| `prisma/` | Schema and demo seed |
+| `docs/`, `screenshots/`, `scripts/` | Report, ERD, historical screenshots and runnable tests |
+
 ## Run locally
 
 Use Node.js 24, PowerShell, and MongoDB Community with a single-node replica set. Prisma uses MongoDB transactions for operations that require a replica set.
@@ -89,14 +109,22 @@ Car JSON requires `title`, `make`, `model`, `year`, `price`, `mileage`, `transmi
 - Server Actions handle account registration, car enquiries, favourites, listing administration, and contact and seller submissions.
 - The [database ERD](docs/erd.png) shows the model relationships. `Favorite` joins users and cars with a unique `(userId, carId)` pair. Reviews are modeled for future use.
 
+The eight MongoDB models are `User`, `Car`, `Category`, `Favorite`, `Enquiry`, `Review`, `ContactMessage`, and `SellerRequest`. A category may contain many cars. Favourites, enquiries, and reviews link users and cars. Contact messages and seller requests belong to users. `Review` is modeled for future work. Production pages obtain car records from Prisma. The legacy `data/cars.ts` file supplies a TypeScript type to components.
+
+## Screenshots and limitations
+
+The [screenshots folder](screenshots/) preserves the original frontend checks at mobile, tablet, and desktop widths. For current full-stack behavior, use the browser smoke script and the [demo notes](DEMO_NOTES.md). Marketplace features do not include payments, automated seller approval, or a public review UI.
+
 ## Verification and deployment
 
 - [Automated test plan and results](TESTING.md)
+- [Final project report](docs/AutoMart-Final-Report.pdf)
+- [Final project audit](docs/FINAL-AUDIT.md)
 - [Atlas and Vercel instructions](docs/DEPLOYMENT.md)
 - [GitHub repository](https://github.com/asad2007th/automart)
 - [Original frontend deployment](https://automart-one.vercel.app/)
 - [Original frontend demo video](https://youtu.be/u9UcyoJ9iUc)
 
-The full-stack preview and full-stack demo video are pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
+The full-stack Vercel Preview builds from `fullstack-development`. See the test report for the latest hosted runtime result. The full-stack demo video is pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
 
 OpenAI Codex assisted with implementation, debugging, tests, and documentation. The contribution table records the original frontend work and Asad's full-stack work.

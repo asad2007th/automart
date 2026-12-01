@@ -41,6 +41,19 @@ npm.cmd install --prefix $autoMartBrowserTools playwright-core --no-save
 node scripts/browser-smoke.mjs (Join-Path $autoMartBrowserTools 'node_modules/playwright-core')
 ```
 
+## Audit rerun on December 1, 2026
+
+Node.js 24.18.0, Next.js 16.4.6 with Webpack, Prisma Client 6.19.0, Windows PowerShell, local MongoDB replica set and Chrome. The isolated production server used `automart_integration`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Prisma validate and generate | PASS | Schema valid and Prisma Client 6.19.0 generated |
+| TypeScript and ESLint | PASS | Both commands completed before the build |
+| Production build | PASS | Compilation, TypeScript and static page generation completed |
+| HTTP smoke suite | PASS | Car and category data, both roles, duplicate registration, CRUD, ownership, enquiries, and form persistence |
+| Chrome smoke suite | PASS | Desktop catalog and 404, login and logout, favourite persistence, admin CRUD, responsive navigation at 375 and 768 px |
+| Expired session | NOT RUN | Missing session and sign-out are covered; JWT expiry was not simulated |
+
 ## Observed results
 
 | Check | Expected | Observed |
@@ -59,4 +72,4 @@ node scripts/browser-smoke.mjs (Join-Path $autoMartBrowserTools 'node_modules/pl
 | Customer forms | Seller request, general contact, and car enquiry persist and appear in Admin | Passed with native form submissions. Invalid phone feedback appeared. |
 | Desktop and responsive UI | Pagination, category filters, navigation, and no horizontal overflow on smaller screens | Chrome confirmed desktop behavior at 1280 px and navigation without horizontal overflow at 375 and 768 px. No uncaught JavaScript errors in the tested flows. |
 | Dependency audit | Review advisories and apply compatible fixes | The critical ESLint transitive `cross-spawn` advisory cleared after the 7.1.0 patch. Four high-severity entries remain in the Prisma 6 tooling dependency chain. npm offers a major Prisma upgrade. |
-| Hosted preview | Atlas connection, Vercel build and authenticated requests | Pending hosted configuration and approved GitHub push. |
+| Hosted preview | Atlas connection, Vercel build and authenticated requests | Preview build was Ready and the sign-in form loaded. With temporary Atlas access, the hosted cars API returned success and zero cars. The temporary rule was removed. Durable hosted browsing and authentication remain blocked. |

@@ -14,6 +14,12 @@
 3. Deploy or redeploy after saving the environment variables. Check the build logs and confirm the deployment is Ready.
 4. Open the preview. Verify that `/api/cars` returns 200 and the expected records. Check login, role redirects, favourites, and customer/admin writes on the Preview database. Test the final URL in a private browser window. [Vercel environment settings](https://vercel.com/docs/environment-variables/managing-environment-variables)
 
+## Troubleshoot Preview
+
+- A missing `DATABASE_URL` or Auth.js `MissingSecret` means the deployment did not receive its Preview variables. Add them to the right project and redeploy the commit from `fullstack-development`. A generic redeploy prompt can default to `main`. Verify the branch in the redeploy dialog.
+- A MongoDB server-selection timeout with TLS alerts can occur when the Atlas IP access list excludes the Vercel runtime. An allowlisted workstation verifies local access only. Keep a restricted runtime network path for a durable deployment.
+- The old public frontend at `automart-one.vercel.app` runs separately from the protected full-stack Preview.
+
 ## Demo walkthrough
 
 1. Introduce the marketplace and explain the actual contribution split.
