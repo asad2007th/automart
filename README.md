@@ -2,7 +2,11 @@
 
 AutoMart is the CS4032 full-stack extension of the used car marketplace from Assignment 3. Visitors can browse, search, filter, and compare vehicles. Customers can save cars, send enquiries, and submit a car for review. Administrators manage listings and review incoming submissions.
 
-FAST National University, Islamabad · BCY-5A · Group G07 · Topic 7
+FAST National University, Islamabad · CS4032 · BCY-5A
+
+**Group G07 · Topic 7 – Used Car Marketplace**
+
+## Team and contributions
 
 | Member | Roll number | Contribution |
 |---|---|---|
@@ -38,13 +42,15 @@ Use Node.js 24, PowerShell, and MongoDB Community with a single-node replica set
 2. Install packages, copy the environment template, and set a random session secret.
 
    ```powershell
-   npm.cmd ci
-   Copy-Item .env.example .env
+   npm.cmd install
+   if (-not (Test-Path -LiteralPath .env)) {
+       Copy-Item -LiteralPath .env.example -Destination .env
+   }
    node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
    notepad.exe .env
    ```
 
-3. Sync indexes and seed local demo data. Run seed jobs one at a time. Prisma Migrate does not support MongoDB. The committed Prisma schema and `db push` define the collections and indexes for this project.
+3. Sync indexes and seed local demo data. For MongoDB, `npx.cmd prisma db push` is the equivalent of the checklist's `npx prisma migrate dev` step. Prisma Migrate does not support MongoDB.
 
    ```powershell
    npx.cmd prisma validate
@@ -53,7 +59,7 @@ Use Node.js 24, PowerShell, and MongoDB Community with a single-node replica set
    npm.cmd run dev
    ```
 
-4. Open `http://localhost:3000`. The local demo emails are `admin@automart.com` (ADMIN) and `user@automart.com` (USER). Use the local defaults in [prisma/seed.ts](prisma/seed.ts) or set your own seed passwords before the first seed. The seed preserves existing users' roles and passwords.
+4. Open the **Local** URL printed by Next.js, usually [http://localhost:3000](http://localhost:3000).
 
 | Variable | Purpose |
 |---|---|
@@ -70,6 +76,50 @@ npm.cmd run start
 ```
 
 `build` generates Prisma Client before Next.js compiles the app using Webpack. Database-backed pages render on request.
+
+### Start the project again on Windows
+
+Check that the local MongoDB service is running with `Get-Service -Name MongoDB`. For the submitted project extracted to the Desktop folder shown below, run:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Hp\Desktop\Project_G07_24i-2072_24i-2119_24i-2126' -ErrorAction Stop
+npm.cmd run dev
+```
+
+Use your own extracted folder path if it differs. Keep this PowerShell window open and use the **Local** URL printed by Next.js.
+
+## Local demo logins and dashboards
+
+These are the default **localhost-only** test credentials created by the seed.
+
+| Role | Email | Password | Dashboard |
+|---|---|---|---|
+| Customer (`USER`) | `user@automart.com` | `User@12345` | `/dashboard` |
+| Administrator (`ADMIN`) | `admin@automart.com` | `Admin@12345` | `/admin` |
+
+If you supplied custom seed passwords or already had these accounts, use the passwords set for that database. The seed preserves existing passwords.
+
+- **Customer dashboard** shows your own car enquiries and links to your saved cars.
+- **Admin dashboard** lets administrators manage listings, see all customer enquiries, view contact messages and seller requests, and update enquiry statuses.
+
+### Verify that a contact message was saved
+
+Sign in locally and submit a message using the general **Contact** page. Open a second PowerShell window and connect to the local database:
+
+```powershell
+mongosh "mongodb://127.0.0.1:27017/automart_db?replicaSet=rs0"
+```
+
+At the `mongosh` prompt, run:
+
+```javascript
+db.ContactMessage.find({}, { message: 1, createdAt: 1 })
+  .sort({ createdAt: -1 })
+  .limit(1)
+  .toArray()
+```
+
+The newest record shows the saved message and timestamp. It also appears under **Admin → Contact messages**. A message submitted from a car's detail page is a car enquiry and appears under **My enquiries** for the customer.
 
 ## Pages and permissions
 
@@ -129,4 +179,6 @@ The [screenshots folder](screenshots/) preserves the original frontend checks at
 
 The full-stack Vercel Preview builds from `fullstack-development`. See the test report for the latest hosted runtime result. The full-stack demo video is pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
 
-OpenAI Codex assisted with implementation, debugging, tests, and documentation. The contribution table records the original frontend work and Asad's full-stack work.
+## AI tools used
+
+OpenAI Codex assisted with implementation, debugging, test scripts, verification, and documentation. The contribution table records team members' actual work.
