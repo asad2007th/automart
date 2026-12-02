@@ -175,9 +175,10 @@ The [screenshots folder](screenshots/) preserves the original frontend checks at
 - [Atlas and Vercel instructions](docs/DEPLOYMENT.md)
 - [GitHub repository](https://github.com/asad2007th/automart)
 - [Original frontend deployment](https://automart-one.vercel.app/)
+- [Full-stack AutoMart on Vercel (Preview)](https://automart-git-fullstack-development-asad2007th.vercel.app/)
 - [Original frontend demo video](https://youtu.be/u9UcyoJ9iUc)
 
-The full-stack Vercel Preview builds from `fullstack-development`. See the test report for the latest hosted runtime result. The full-stack demo video is pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
+The full-stack Vercel Preview builds from `fullstack-development`. The hosted `/api/cars` endpoint was verified to return 20 car listings from MongoDB Atlas. The full-stack demo video is pending. The final ZIP name for G07 is `Project_G07_24i-2072_24i-2119_24i-2126.zip`. Exclude dependencies, build outputs, Git internals, and private environment files.
 
 ## AI tools used
 
